@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TET CDP Quiz - Part 5</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #fff5f8; padding: 20px; line-height: 1.6; }
+        .container { max-width: 900px; margin: 0 auto; background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #8e2de2, #4a00e0); color: white; padding: 25px; text-align: center; }
+        .timer-bar { background: #f3e8ff; padding: 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e9d5ff; position: sticky; top: 0; z-index: 100; }
+        .quiz-body { padding: 25px; }
+        .question-card { margin-bottom: 30px; padding: 20px; border: 1px solid #eee; border-radius: 10px; background: #fff; border-left: 5px solid #8e2de2; }
+        .question-text { font-size: 1.1rem; font-weight: 600; margin-bottom: 15px; color: #333; }
+        .option-item { margin-bottom: 10px; }
+        .option-item label { display: block; padding: 12px; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; transition: 0.3s; }
+        .option-item label:hover { background: #f5f3ff; border-color: #8e2de2; }
+        #submit-btn { width: 100%; padding: 15px; background: #8e2de2; color: white; border: none; border-radius: 8px; font-size: 1.2rem; cursor: pointer; font-weight: bold; }
+        #result-section { display: none; padding: 30px; text-align: center; }
+        .score-circle { width: 150px; height: 150px; border-radius: 50%; background: #8e2de2; color: white; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin: 20px auto; font-weight: bold; }
+        .review-card { padding: 20px; margin-bottom: 20px; border-radius: 10px; text-align: left; border: 1px solid #ddd; }
+        .correct-card { border-left: 5px solid #28a745; background: #f4fff6; }
+        .wrong-card { border-left: 5px solid #dc3545; background: #fff5f5; }
+        .footer { background: #333; color: white; padding: 20px; text-align: center; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>TET CDP Part 5</h1>
+        <p>సమ్మిళిత విద్య & ప్రత్యేక అవసరాలు గల పిల్లలు</p>
+    </div>
+
+    <div class="timer-bar">
+        <div id="timer" style="font-weight: bold; color: #d93025; font-size: 1.2rem;">Time Left: 30:00</div>
+        <div id="q-counter">Questions: 30</div>
+    </div>
+
+    <div class="quiz-body" id="quiz-area">
+        <form id="quizForm">
+            <div id="questions-container"></div>
+            <button type="button" id="submit-btn" onclick="submitQuiz()">Submit Answers</button>
+        </form>
+    </div>
+
+    <div id="result-section">
+        <h2 style="color: #4a00e0;">క్విజ్ పూర్తయింది!</h2>
+        <div class="score-circle" id="score-val">0%</div>
+        <p id="marks-summary" style="margin-bottom: 20px; font-size: 1.2rem;"></p>
+        <div id="review-container"></div>
+        <button onclick="location.reload()" style="padding: 10px 20px; cursor:pointer; background:#333; color:white; border:none; border-radius:5px;">Restart Quiz</button>
+    </div>
+
+    <div class="footer">
+        <p><strong>Prepared by: A Muninder Raju</strong></p>
+        <p>GHM CHINCHOLI B, District Nirmal</p>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            q: "సమ్మిళిత విద్య (Inclusive Education) అంటే ఏమిటి? | What is Inclusive Education?",
+            options: ["కేవలం తెలివైన పిల్లలకు విద్య", "అంగవైకల్యం ఉన్న పిల్లలకు ప్రత్యేక పాఠశాల", "సాధారణ మరియు ప్రత్యేక అవసరాలు గల పిల్లలకు ఒకే చోట విద్య", "కేవలం ధనిక పిల్లలకు విద్య"],
+            correct: 2
+        },
+        {
+            q: "ప్రజ్ఞా చక్రంలో 'ప్రతిభావంతులు' (Gifted) ఎక్కడ ఉంటారు? | Where are 'Gifted' children in the normal distribution of IQ?",
+            options: ["మధ్యలో", "కుడి వైపు చివరన (Right extreme)", "ఎడమ వైపు చివరన (Left extreme)", "అన్ని చోట్లా"],
+            correct: 1
+        },
+        {
+            q: "కార్ల్ రోజర్స్ ఏ రకమైన మంత్రణాన్ని (Counseling) ప్రతిపాదించారు? | Which type of counseling did Carl Rogers propose?",
+            options: ["నిర్దేశిత మంత్రణం (Directive)", "అనిర్దేశిత మంత్రణం (Non-directive)", "సమన్వయ మంత్రణం (Eclectic)", "సమూహ మంత్రణం"],
+            correct: 1
+        },
+        {
+            q: "డిస్ గ్రాఫియా (Dysgraphia) దేనికి సంబంధించిన లోపం? | Dysgraphia is a disability related to?",
+            options: ["చదవడంలో లోపం", "రాతలో లోపం (Writing)", "గణితంలో లోపం", "మాట్లాడటంలో లోపం"],
+            correct: 1
+        },
+        {
+            q: "RPWD చట్టం (2016) ప్రకారం ఎన్ని రకాల వైకల్యాలు గుర్తించబడ్డాయి? | How many types of disabilities are recognized under RPWD Act 2016?",
+            options: ["7", "14", "21", "25"],
+            correct: 2
+        },
+        {
+            q: "సృజనాత్మక పిల్లలలో కనిపించే ప్రధాన లక్షణం? | Main characteristic of creative children?",
+            options: ["బట్టీ పట్టడం", "అనుకరణ", "నవ్యత (Novelty/Originality)", "అతి క్రమశిక్షణ"],
+            correct: 2
+        },
+        {
+            q: "బ్రెయిలీ లిపిని (Braille) ఎవరి కోసం ఉపయోగిస్తారు? | For whom is Braille script used?",
+            options: ["చెవిటి వారు", "మూగ వారు", "అంధులు (Visually impaired)", "కాలు విరిగిన వారు"],
+            correct: 2
+        },
+        {
+            q: "అనిర్దేశిత మంత్రణంలో ఎవరికి ఎక్కువ ప్రాధాన్యత ఉంటుంది? | Who gets priority in Non-directive counseling?",
+            options: ["మంత్రణకుడు (Counselor)", "అర్థి (Counsellee/Client)", "తల్లిదండ్రులు", "ఉపాధ్యాయుడు"],
+            correct: 1
+        },
+        {
+            q: "లోపనిర్ధారణ పరీక్ష (Diagnostic Test) ఎందుకు నిర్వహిస్తారు? | Why is a Diagnostic Test conducted?",
+            options: ["మార్కులు వేయడానికి", "ర్యాంకులు ఇవ్వడానికి", "విద్యార్థి లోపాలను గుర్తించడానికి", "పాస్ చేయడానికి"],
+            correct: 2
+        },
+        {
+            q: "మార్గదర్శకత్వం (Guidance) ఎవరికి అవసరం? | Who needs Guidance?",
+            options: ["కేవలం విఫలమైన వారికి", "కేవలం ప్రతిభావంతులకు", "అవసరమైన ప్రతి ఒక్కరికీ", "ఏ ఒక్కరికీ కాదు"],
+            correct: 2
+        },
+        {
+            q: "ఆటిజం (Autism) ఉన్న పిల్లల ప్రధాన సమస్య? | Main problem of children with Autism?",
+            options: ["గణితం చేయలేకపోవడం", "సామాజిక సంబంధాలు & కమ్యూనికేషన్ లోపం", "చాలా వేగంగా పరిగెత్తడం", "జ్ఞాపకశక్తి ఎక్కువగా ఉండటం"],
+            correct: 1
+        },
+        {
+            q: "సమగ్ర మంత్రణాన్ని (Eclectic Counseling) ప్రతిపాదించిన వారు? | Who proposed Eclectic Counseling?",
+            options: ["కార్ల్ రోజర్స్", "విలియమ్ సన్", "ఎఫ్.సి. థోర్న్ | F.C. Thorne", "స్కూనర్"],
+            correct: 2
+        },
+        {
+            q: "వెనుకబడిన పిల్లల (Backward Children) విద్యాబ్ధి లబ్ధి (EQ) సాధారణంగా ఎంత ఉంటుంది? | EQ of backward children is usually?",
+            options: ["100 పైన", "85 కంటే తక్కువ", "120 పైన", "140 పైన"],
+            correct: 1
+        },
+        {
+            q: "కింది వాటిలో ఏది 'మంత్రణం' యొక్క లక్షణం కాదు? | Which of the following is NOT a feature of Counseling?",
+            options: ["సలహాలు ఇవ్వడం", "భయం పోగొట్టడం", "నిర్ణయాలను బలవంతంగా రుద్దడం", "సామర్థ్యం పెంచడం"],
+            correct: 2
+        },
+        {
+            q: "బహుళ వైకల్యాలు (Multiple Disabilities) అంటే ఏమిటి? | What are Multiple Disabilities?",
+            options: ["ఒకటి కంటే ఎక్కువ వైకల్యాలు ఉండటం", "కేవలం కళ్ళు కనిపించకపోవడం", "కేవలం వినికిడి లోపం", "తెలివితేటలు లేకపోవడం"],
+            correct: 0
+        },
+        {
+            q: "ప్రతిభావంతులైన పిల్లల కోసం నిర్వహించే కార్యక్రమం? | Program conducted for gifted children?",
+            options: ["రిమీడియల్ టీచింగ్", "ఎన్‌రిచ్‌మెంట్ ప్రోగ్రామ్ (Enrichment Program)", "జైలుకు పంపడం", "ఏదీ కాదు"],
+            correct: 1
+        },
+        {
+            q: "మార్గదర్శకత్వం మరియు మంత్రణం మధ్య ప్రధాన తేడా? | Main difference between Guidance and Counseling?",
+            options: ["మార్గదర్శకత్వం అందరికీ ఇవ్వవచ్చు, మంత్రణం ప్రత్యేక సమస్య ఉన్నవారికి ఇస్తారు", "రెండూ ఒకటే", "మంత్రణం కేవలం డాక్టర్లు ఇస్తారు", "ఏదీ కాదు"],
+            correct: 0
+        },
+        {
+            q: "డిస్ ఫేసియా (Dysphasia) దేనికి సంబంధించినది? | Dysphasia is related to?",
+            options: ["భాషా గ్రహణ మరియు వ్యక్తపరచడంలో లోపం", "గణితం", "రాత", "చదవడం"],
+            correct: 0
+        },
+        {
+            q: "IEDC పథకం ఏ సంవత్సరంలో ప్రారంభించబడింది? | In which year was IEDC scheme started?",
+            options: ["1974", "1994", "2004", "2014"],
+            correct: 0
+        },
+        {
+            q: "ప్రత్యేక విద్య (Special Education) ఎవరి కోసం? | Special Education is for?",
+            options: ["సాధారణ పిల్లల కోసం", "ప్రత్యేక అవసరాలు గల పిల్లల కోసం", "కేవలం పెద్దల కోసం", "విదేశీయుల కోసం"],
+            correct: 1
+        },
+        {
+            q: "మంత్రణ ప్రక్రియలో 'నిర్దేశిత మంత్రణం' ప్రతిపాదించిన వారు? | Who proposed Directive Counseling?",
+            options: ["కార్ల్ రోజర్స్", "విలియమ్ సన్ | Williamson", "థోర్న్", "ఫ్రాయిడ్"],
+            correct: 1
+        },
+        {
+            q: "బహుమతులు, ప్రశంసలు ఏ రకమైన పునర్బలనాలు? | Gifts and praise are which type of reinforcers?",
+            options: ["ప్రతికూల", "ధనాత్మక (Positive)", "శూన్య", "ఏదీ కాదు"],
+            correct: 1
+        },
+        {
+            q: "అభ్యసన వైకల్యం (Learning Disability) అనే పదాన్ని మొదట వాడిన వారు? | Who first used the term 'Learning Disability'?",
+            options: ["శామ్యూల్ కిర్క్ | Samuel Kirk", "పియాజే", "వాట్సన్", "స్కిన్నర్"],
+            correct: 0
+        },
+        {
+            q: "చదవడం రాని పిల్లల కోసం ఉపయోగించే పద్ధతి? | Method used for children with reading difficulty?",
+            options: ["ఫోనిక్ పద్ధతి", "శిక్షా పద్ధతి", "వదిలేసే పద్ధతి", "కేవలం బొమ్మలు చూపడం"],
+            correct: 0
+        },
+        {
+            q: "పిల్లల్లో నత్తి (Stammering) దేని వల్ల వస్తుంది? | What causes stammering in children?",
+            options: ["కేవలం శారీరక కారణం", "మానసిక భయం లేదా ఆందోళన", "బాగా తినడం వల్ల", "నిద్ర లేకపోవడం వల్ల"],
+            correct: 1
+        },
+        {
+            q: "వృత్తిపరమైన మార్గదర్శకత్వం (Vocational Guidance) ఎప్పుడు అవసరం? | When is Vocational Guidance needed?",
+            options: ["చిన్నప్పుడు", "కోర్సు లేదా వృత్తిని ఎంచుకునేటప్పుడు", "పెళ్లయ్యాక", "ముసలితనం లో"],
+            correct: 1
+        },
+        {
+            q: "గణితంలో గణనలు చేయడం కష్టంగా ఉండే సమస్య? | Difficulty in mathematical calculations?",
+            options: ["డిస్లెక్సియా", "డిస్కాల్క్యులియా", "డిస్ గ్రాఫియా", "డిస్ ఫేసియా"],
+            correct: 1
+        },
+        {
+            q: "పిల్లల ప్రవర్తనను అధ్యయనం చేయడానికి ఉత్తమ పద్ధతి? | Best method to study child behavior?",
+            options: ["పరిశీలన (Observation)", "ప్రశ్నావళి", "అంతఃపరీక్షణ", "సాంఘికమితి"],
+            correct: 0
+        },
+        {
+            q: "శ్రవణ వైకల్యం దేనితో కొలుస్తారు? | Hearing impairment is measured in?",
+            options: ["మీటర్లు", "డెసిబెల్స్ (Decibels)", "కిలోలు", "లీటర్లు"],
+            correct: 1
+        },
+        {
+            q: "నిర్దేశిత మంత్రణాన్ని 'కౌన్సిలర్-సెంటర్డ్' అని ఎందుకు అంటారు? | Why is Directive Counseling called 'Counselor-centered'?",
+            options: ["క్లయింట్ కు స్వేచ్ఛ ఉండదు, కౌన్సిలర్ నిర్ణయం తీసుకుంటాడు", "కౌన్సిలర్ మౌనంగా ఉంటాడు", "క్లయింట్ ఏదీ చెప్పడు", "ఏదీ కాదు"],
+            correct: 0
+        }
+    ];
+
+    let timer;
+    let timeLeft = 1800;
+
+    function startTimer() {
+        timer = setInterval(() => {
+            timeLeft--;
+            let mins = Math.floor(timeLeft / 60);
+            let secs = timeLeft % 60;
+            document.getElementById('timer').innerText = `Time Left: ${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            if (timeLeft <= 0) { clearInterval(timer); submitQuiz(); }
+        }, 1000);
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById('questions-container');
+        questions.forEach((q, index) => {
+            let optionsHtml = q.options.map((opt, i) => `
+                <div class="option-item">
+                    <label><input type="radio" name="q${index}" value="${i}"> ${opt}</label>
+                </div>
+            `).join('');
+            container.innerHTML += `<div class="question-card"><div class="question-text">${index + 1}. ${q.q}</div>${optionsHtml}</div>`;
+        });
+    }
+
+    function submitQuiz() {
+        clearInterval(timer);
+        let score = 0;
+        let reviewHtml = "";
+        questions.forEach((q, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const userAns = selected ? parseInt(selected.value) : -1;
+            const isCorrect = userAns === q.correct;
+            if (isCorrect) score++;
+            reviewHtml += `<div class="review-card ${isCorrect ? 'correct-card' : 'wrong-card'}">
+                <p><strong>Q${index + 1}:</strong> ${q.q}</p>
+                <p>Your Answer: ${userAns === -1 ? 'None' : q.options[userAns]}</p>
+                ${!isCorrect ? `<p style="color:green; font-weight:bold;">Correct Answer: ${q.options[q.correct]}</p>` : ''}
+            </div>`;
+        });
+        document.getElementById('quiz-area').style.display = 'none';
+        document.getElementById('result-section').style.display = 'block';
+        document.getElementById('score-val').innerText = `${((score/30)*100).toFixed(1)}%`;
+        document.getElementById('marks-summary').innerText = `You scored ${score} out of 30`;
+        document.getElementById('review-container').innerHTML = reviewHtml;
+        window.scrollTo(0,0);
+    }
+
+    window.onload = () => { renderQuestions(); startTimer(); };
+</script>
+</body>
+</html>
